@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Laporan Informasi Harian (L.IN.1) dari Chat WA ke DOCX</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter untuk UI & Times New Roman fallback -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Library docx untuk generate file .docx langsung di browser -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <!-- FileSaver.js untuk mengunduh file .docx -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Gaya khusus untuk panel Live Preview agar menyerupai kertas A4 asli */
+    .a4-paper {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.15;
+      color: #000;
+      background: #fff;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      padding: 2cm 2cm 2cm 2.5cm; /* Atas Kanan Bawah 2cm, Kiri 2.5cm */
+      min-height: 29.7cm;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 640px) {
+      .a4-paper {
+        padding: 1.2rem;
+        font-size: 10.5pt;
+      }
+    }
+
+    .doc-justify {
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    /* Hanging indent di preview */
+    .lvl-0 {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 4px;
+    }
+    .lvl-0-marker {
+      flex: 0 0 28px;
+      text-align: left;
+    }
+    .lvl-0-text {
+      flex: 1;
+      text-align: justify;
+    }
+
+    .lvl-1 {
+      display: flex;
+      align-items: flex-start;
+      padding-left: 28px;
+      margin-bottom: 3px;
+    }
+    .lvl-1-marker {
+      flex: 0 0 22px;
+      text-align: left;
+    }
+    .lvl-1-text {
+      flex: 1;
+      text-align: justify;
+    }
+
+    .lvl-1-cont {
+      padding-left: 50px;
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+
+    .lvl-2 {
+      display: flex;
+      align-items: flex-start;
+      padding-left: 50px;
+      margin-bottom: 3px;
+    }
+    .lvl-2-marker {
+      flex: 0 0 22px;
+      text-align: left;
+    }
+    .lvl-2-text {
+      flex: 1;
+      text-align: justify;
+    }
+
+    .doc-section-heading {
+      display: flex;
+      font-weight: bold;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+    .doc-section-marker {
+      flex: 0 0 32px;
+    }
+    .doc-section-title {
+      flex: 1;
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header Utama -->
+  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-emerald-800 border border-emerald-600 flex items-center justify-center shrink-0">
+          <!-- Icon Dokumen SVG -->
+          <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Generator Laporan Informasi Harian (L.IN.1)</h1>
+          <p class="text-xs text-emerald-200/90">Konversi Otomatis Chat WhatsApp ke Format Microsoft Word (.DOCX)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnDownload" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-emerald-950 font-bold text-sm px-5 py-2.5 rounded-lg shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Download File .DOCX
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Kotak Notifikasi (Pengganti alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 transition-all">
+    <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Notifikasi</span>
+  </div>
+
+  <!-- Layout Utama: Panel Kiri (Input) & Panel Kanan (Live Preview) -->
+  <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- PANEL KIRI: Form Input & Paste Chat WA -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- Card 1: Metadata Kop & Tanda Tangan -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <button id="toggleMetaBtn" type="button" class="w-full px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-left hover:bg-slate-100 transition cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-700"></span>
+            <h2 class="font-semibold text-sm text-slate-800">1. Metadata Kop Surat & Tanda Tangan</h2>
+          </div>
+          <span id="toggleMetaText" class="text-xs font-medium text-emerald-700">Tutup</span>
+        </button>
+
+        <div id="metaContainer" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Instansi</label>
+            <input id="metaInstansi" type="text" value="KEJAKSAAN NEGERI ACEH UTARA" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Formulir</label>
+            <input id="metaKode" type="text" value="L.IN.1" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat & Tanggal</label>
+            <input id="metaTanggal" type="text" value="Lhoksukon, 27 Desember 2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Surat</label>
+            <input id="metaNomor" type="text" value="R-LIH/173/L.1.14/Dsb.4/12/2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan Penanda Tangan</label>
+            <input id="metaJabatan" type="text" value="KEPALA SEKSI INTELIJEN," class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penanda Tangan</label>
+            <input id="metaNama" type="text" value="FAHMI JALIL, S.H., M.H." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pangkat & NIP</label>
+            <input id="metaNip" type="text" value="JAKSA MADYA NIP. 19820520 200703 1 001" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Textarea Paste Chat WA -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-700"></span>
+            <h2 class="font-semibold text-sm text-slate-800">2. Paste Teks Chat WhatsApp</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnSample" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-emerald-100 text-emerald-900 hover:bg-emerald-200 transition cursor-pointer">
+              Muat Contoh WA
+            </button>
+            <button id="btnClear" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-slate-200 text-slate-700 hover:bg-slate-300 transition cursor-pointer">
+              Bersihkan
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 flex flex-col gap-2">
+          <textarea id="waInput" rows="12" placeholder="Paste isi laporan dari WhatsApp di sini..." class="w-full p-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 resize-y leading-relaxed"></textarea>
+          <p class="text-[11px] text-slate-500">
+            * Otomatis membersihkan tanda bintang WhatsApp (<code class="bg-slate-100 px-1 rounded">*teks*</code>), mengabaikan baris <code class="bg-slate-100 px-1 rounded">KEPADA YTH.</code>, <code class="bg-slate-100 px-1 rounded">DARI:</code>, <code class="bg-slate-100 px-1 rounded">Perihal:</code>, <code class="bg-slate-100 px-1 rounded">*DUM*</code>, serta memperbaiki urutan huruf/angka yang terlewat secara otomatis.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 3: Upload Logo & Foto Dokumentasi -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-700"></span>
+          <h2 class="font-semibold text-sm text-slate-800">3. Upload Logo & Foto Dokumentasi (Opsional)</h2>
+        </div>
+
+        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <!-- Upload Logo -->
+          <div class="border border-dashed border-slate-300 rounded-lg p-3 bg-slate-50/70">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Logo Instansi (Sebelah Kiri TTD)</label>
+            <input id="logoInput" type="file" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-700 file:text-white hover:file:bg-emerald-600 cursor-pointer" />
+            <div id="logoPreviewBox" class="mt-2.5 hidden items-center justify-between bg-white p-2 rounded border border-slate-200">
+              <img id="logoThumb" src="" alt="Preview Logo" class="h-10 w-auto object-contain" />
+              <button id="btnRemoveLogo" type="button" class="text-xs text-red-600 hover:underline font-medium cursor-pointer">Hapus</button>
+            </div>
+          </div>
+
+          <!-- Upload Foto Dokumentasi -->
+          <div class="border border-dashed border-slate-300 rounded-lg p-3 bg-slate-50/70">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Foto Dokumentasi (Grid 2×2)</label>
+            <input id="photosInput" type="file" accept="image/*" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer" />
+            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+              <span id="photoCountLabel">0 foto dipilih</span>
+              <button id="btnClearPhotos" type="button" class="hidden text-red-600 hover:underline font-medium cursor-pointer">Hapus semua</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- PANEL KANAN: Live Preview Dokumen A4 -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h2 class="font-semibold text-sm text-slate-800">Live Preview Dokumen (A4 — Times New Roman 12pt)</h2>
+        </div>
+        <span id="statsBadge" class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 paragraf</span>
+      </div>
+
+      <div class="overflow-x-auto pb-8">
+        <div id="livePreview" class="a4-paper rounded-sm mx-auto">
+          <!-- Konten preview dirender di sini oleh JavaScript -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    let logoData = null; // { dataUrl, arrayBuffer, width, height, type }
+    let photosData = []; // Array of { dataUrl, arrayBuffer, width, height, type, name }
+
+    // Contoh Teks Chat WA Default (L.IN.1 Aceh Utara)
+    const SAMPLE_WA_TEXT = `KEPADA YTH.
+*KEPALA KEJAKSAAN NEGERI ACEH UTARA*
+
+DARI:
+*KEPALA SEKSI INTELIJEN KEJAKSAAN NEGERI ACEH UTARA*
+
+IZIN MELAPORKAN.
+
+*Perihal: Pelaksanaan Tabligh Akbar Bertemakan “Cahaya Ukhuwah, Energi Keberkahan Menuju Aceh Utara Bangkit” di Halaman Kantor Bupati Aceh Utara*
+
+*I. INFORMASI DIPEROLEH*
+
+1). Bahwa pada hari Minggu tanggal 27 Desember 2026, telah dilaksanakan kegiatan Tabligh Akbar bertemakan “Cahaya Ukhuwah, Energi Keberkahan Menuju Aceh Utara Bangkit”, bertempat di halaman Kantor Bupati Aceh Utara, Desa Alue Drien, Kecamatan Lhoksukon, Kabupaten Aceh Utara.
+
+2). Bahwa kegiatan tersebut merupakan bagian dari kegiatan keagamaan dan silaturahmi Pemerintah Kabupaten Aceh Utara bersama unsur Forkopimda, pihak Badan Pengelola Migas Aceh (BPMA), PT Pema Global Energi (PGE), tokoh agama, tokoh masyarakat, serta masyarakat Kabupaten Aceh Utara, dengan menghadirkan penceramah nasional Ustadz Prof. H. Abdul Somad Batubara, Lc., D.E.S.A., Ph.D. (UAS).
+
+3). Bahwa adapun pejabat dan tokoh yang hadir dalam kegiatan tersebut di antaranya:
+
+a. Ustadz Prof. H. Abdul Somad Batubara, Lc., D.E.S.A., Ph.D. (UAS).
+
+b. Wakil Gubernur Aceh, H. Fadhlullah, S.E.
+
+c. Wakil Bupati Aceh Utara, Tarmizi.
+
+d. Ketua DPRK Aceh Utara, Arafat Ali.
+
+e. Dandim 0103/Aceh Utara, Letkol Inf Faisal, S.Sos., M.Si.
+
+f. Kapolres Aceh Utara, AKBP Risnan Aldino, S.I.K., M.Si.
+
+g. Kapolres Lhokseumawe, AKBP T. Ricki Fadlianshah, S.I.K., M.H.
+
+i. Ketua MPU Aceh Utara, Tgk. H. Abdul Manan (Abu Manan Blang Jruen).
+
+j. Ketua KPA Wilayah Pase, Saiful Bahri alias Pon Yahya.
+
+k. Ketua DPW PA Aceh Utara, M. Jhony, S.H.
+
+l. Sekretaris Daerah Kabupaten Aceh Utara, Dayan Albar, S.Sos., M.A.P.
+
+m. Asisten I Setdakab Aceh Utara, Fauzan, S.STP., M.P.A.
+
+n. Asisten II Setdakab Aceh Utara, M. Nasir, S.Sos., M.Si.
+
+o. Asisten III Setdakab Aceh Utara, Fauzi Saputra, S.IP.
+
+4). Bahwa rangkaian kegiatan Tabligh Akbar tersebut dilaksanakan dengan susunan sebagai berikut:
+
+a. Pukul 19.00 s.d. 20.00 WIB – Pembacaan Surah Yasin Bersama.
+
+Kegiatan diawali dengan pembacaan Surah Yasin secara bersama-sama oleh masyarakat Kabupaten Aceh Utara yang hadir, dipimpin oleh Tgk. Jamaluddin Ismail alias Walidi selaku Imam Masjid Agung Lhoksukon.
+
+b. Pukul 21.05 s.d. 21.15 WIB – Sambutan Wakil Bupati Aceh Utara.
+
+Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utara, Tarmizi, yang pada pokoknya menyampaikan:
+
+1. Ucapan terima kasih dan apresiasi kepada UAS, Wakil Gubernur Aceh, unsur Forkopimda, BPMA, PT PGE, para ulama, tokoh masyarakat, serta seluruh masyarakat yang telah hadir.
+
+2. Kegiatan tersebut merupakan momentum untuk mempererat tali silaturahmi, memperkuat ukhuwah Islamiyah, dan membangun persatuan seluruh elemen masyarakat Aceh Utara.
+
+c. Pukul 21.15 s.d. 23.15 WIB – Tabligh Akbar oleh UAS dan Doa Bersama.
+
+Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. Abdul Somad Batubara, Lc., D.E.S.A., Ph.D. (UAS), dengan tema “Cahaya Ukhuwah, Energi Keberkahan Menuju Aceh Utara Bangkit”.
+
+5). Bahwa seluruh rangkaian kegiatan Tabligh Akbar berakhir pada pukul 23.30 WIB dalam keadaan aman dan kondusif.
+
+*II. SUMBER INFORMASI*
+
+1). Kepala Seksi Intelijen Kejaksaan Negeri Aceh Utara.
+2). Kasubsi 1 dan 2 Kejaksaan Negeri Aceh Utara.
+3). Staf Intelijen Kejaksaan Negeri Aceh Utara.
+
+*III. TREND PERKEMBANGAN/PERKIRAAN*
+
+1). Bahwa pelaksanaan Tabligh Akbar yang melibatkan unsur pemerintah daerah, Forkopimda, ulama, tokoh masyarakat, BPMA, dan PT PGE menunjukkan adanya sinergi dalam memperkuat persatuan serta mendukung pembangunan daerah.
+
+2). Bahwa pesan ceramah mengenai ukhuwah Islamiyah, persatuan, menghindari provokasi, dan kepedulian sosial berpotensi memperkuat solidaritas masyarakat.
+
+*IV. PENDAPAT/SARAN*
+
+1). Agar Pemerintah Kabupaten Aceh Utara bersama unsur Forkopimda, ulama, dan tokoh masyarakat terus memperkuat koordinasi serta pembinaan masyarakat guna menjaga persatuan, kerukunan, dan stabilitas sosial.
+
+2). Agar Seksi Intelijen Kejaksaan Negeri Aceh Utara melakukan pemantauan terhadap perkembangan situasi sosial dan potensi kerawanan di tengah masyarakat.
+
+*DUM*`;
+
+    // =========================================================================
+    // UTILITAS UI & NOTIFIKASI
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastMessage = document.getElementById('toastMessage');
+
+      toastMessage.textContent = message;
+      toastIcon.className = isError
+        ? 'w-2.5 h-2.5 rounded-full bg-red-400 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getMeta() {
+      return {
+        instansi: document.getElementById('metaInstansi').value.trim() || 'KEJAKSAAN NEGERI ACEH UTARA',
+        kode: document.getElementById('metaKode').value.trim() || 'L.IN.1',
+        nomor: document.getElementById('metaNomor').value.trim() || 'R-LIH/___/L.1.14/Dsb.4/12/2026',
+        tanggal: document.getElementById('metaTanggal').value.trim() || 'Lhoksukon, 27 Desember 2026',
+        jabatan: document.getElementById('metaJabatan').value.trim() || 'KEPALA SEKSI INTELIJEN,',
+        nama: document.getElementById('metaNama').value.trim() || 'FAHMI JALIL, S.H., M.H.',
+        nip: document.getElementById('metaNip').value.trim() || 'JAKSA MADYA NIP. 19820520 200703 1 001'
+      };
+    }
+
+    // =========================================================================
+    // PARSER CERDAS CHAT WA -> STRUKTUR DOKUMEN L.IN.1
+    // =========================================================================
+    function cleanWaStars(line) {
+      // Menghapus tanda bintang format WhatsApp (*teks*)
+      return line.replace(/\*/g, '').trim();
+    }
+
+    function parseWhatsAppText(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const items = [];
+
+      let skipHeaderMode = true; // Abaikan baris KEPADA YTH., DARI:, Perihal:, dll. sebelum bagian I.
+      let lvl0Counter = 0;
+      let lvl1Counter = 0;
+      let lvl2Counter = 0;
+      let currentContextLevel = 0;
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = cleanWaStars(lines[i]);
+        if (!line) continue;
+
+        const upper = line.toUpperCase();
+
+        // Abaikan penutup *DUM*
+        if (upper === 'DUM' || upper === 'DUM.' || upper === 'WASSALAM') continue;
+
+        // Deteksi Heading Utama Bagian (I., II., III., IV.)
+        const sectionMatch = line.match(/^(I{1,3}|IV|V)\.\s*(.+)$/i);
+        if (sectionMatch) {
+          skipHeaderMode = false;
+          const roman = sectionMatch[1].toUpperCase();
+          let title = sectionMatch[2].trim().toUpperCase();
+
+          // Normalisasi nama heading sesuai standar L.IN.1
+          if (title.includes('TREND PERKEMBANGAN')) {
+            title = 'TREND PERKEMBANGAN';
+          } else if (title.includes('PENDAPAT/SARAN') || title.includes('SARAN')) {
+            title = 'SARAN TINDAK';
+          }
+
+          items.push({
+            type: 'section',
+            marker: roman + '.',
+            text: title
+          });
+
+          // Reset penomoran setiap masuk bagian baru
+          lvl0Counter = 0;
+          lvl1Counter = 0;
+          lvl2Counter = 0;
+          currentContextLevel = 0;
+          continue;
+        }
+
+        // Abaikan blok pembuka WA sebelum "I. INFORMASI DIPEROLEH"
+        if (skipHeaderMode) {
+          if (
+            upper.startsWith('KEPADA YTH') ||
+            upper.startsWith('DARI:') ||
+            upper.startsWith('IZIN MELAPORKAN') ||
+            upper.startsWith('PERIHAL:') ||
+            upper.includes('KEPALA KEJAKSAAN') ||
+            upper.includes('KEPALA SEKSI INTELIJEN')
+          ) {
+            continue;
+          }
+          // Jika tidak ada heading sama sekali, tetap masukkan agar tidak kosong
+          if (rawText.toUpperCase().includes('I.')) {
+            continue;
+          }
+        }
+
+        // Level 0: Pola "1). teks" atau "1) teks"
+        const lvl0Match = line.match(/^\d+\)\s*\.?\s*(.+)$/);
+        if (lvl0Match) {
+          lvl0Counter++;
+          lvl1Counter = 0;
+          lvl2Counter = 0;
+          currentContextLevel = 0;
+          items.push({
+            type: 'lvl0',
+            marker: `${lvl0Counter}).`,
+            text: lvl0Match[1].trim()
+          });
+          continue;
+        }
+
+        // Level 1: Pola "a. teks" (memperbaiki urutan huruf otomatis jika ada yang terlewat)
+        const lvl1Match = line.match(/^[a-zA-Z]\.\s+(.+)$/);
+        if (lvl1Match && lvl0Counter > 0) {
+          const letter = String.fromCharCode(97 + lvl1Counter); // 97 = 'a'
+          lvl1Counter++;
+          lvl2Counter = 0;
+          currentContextLevel = 1;
+          items.push({
+            type: 'lvl1',
+            marker: `${letter}.`,
+            text: lvl1Match[1].trim()
+          });
+          continue;
+        }
+
+        // Level 2: Pola "1. teks" di dalam item huruf (a., b., ...)
+        const lvl2Match = line.match(/^\d+\.\s+(.+)$/);
+        if (lvl2Match) {
+          if (lvl1Counter > 0) {
+            lvl2Counter++;
+            currentContextLevel = 2;
+            items.push({
+              type: 'lvl2',
+              marker: `${lvl2Counter}.`,
+              text: lvl2Match[1].trim()
+            });
+          } else {
+            // Jika tidak berada di bawah huruf, anggap Level 0
+            lvl0Counter++;
+            lvl1Counter = 0;
+            lvl2Counter = 0;
+            currentContextLevel = 0;
+            items.push({
+              type: 'lvl0',
+              marker: `${lvl0Counter}).`,
+              text: lvl2Match[1].trim()
+            });
+          }
+          continue;
+        }
+
+        // Paragraf lanjutan (misalnya deskripsi di bawah "a. Pukul 19.00...")
+        items.push({
+          type: currentContextLevel >= 1 ? 'lvl1-cont' : 'body',
+          marker: '',
+          text: line
+        });
+      }
+
+      return items;
+    }
+
+    // =========================================================================
+    // RENDER LIVE PREVIEW (Kertas A4)
+    // =========================================================================
+    function renderPreview() {
+      const meta = getMeta();
+      const rawText = document.getElementById('waInput').value;
+      const items = parseWhatsAppText(rawText);
+
+      document.getElementById('statsBadge').textContent = `${items.length} baris/elemen`;
+
+      let bodyHtml = '';
+      if (items.length === 0) {
+        bodyHtml = `<div style="color:#94a3b8; font-style:italic; text-align:center; padding:40px 0;">
+          Belum ada teks laporan. Silakan paste teks chat WhatsApp di panel kiri atau klik <b>"Muat Contoh WA"</b>.
+        </div>`;
+      } else {
+        for (const item of items) {
+          if (item.type === 'section') {
+            bodyHtml += `
+              <div class="doc-section-heading">
+                <div class="doc-section-marker">${escapeHtml(item.marker)}</div>
+                <div class="doc-section-title">${escapeHtml(item.text)}</div>
+              </div>`;
+          } else if (item.type === 'lvl0') {
+            bodyHtml += `
+              <div class="lvl-0">
+                <div class="lvl-0-marker">${escapeHtml(item.marker)}</div>
+                <div class="lvl-0-text">${escapeHtml(item.text)}</div>
+              </div>`;
+          } else if (item.type === 'lvl1') {
+            bodyHtml += `
+              <div class="lvl-1">
+                <div class="lvl-1-marker">${escapeHtml(item.marker)}</div>
+                <div class="lvl-1-text">${escapeHtml(item.text)}</div>
+              </div>`;
+          } else if (item.type === 'lvl1-cont') {
+            bodyHtml += `<div class="lvl-1-cont">${escapeHtml(item.text)}</div>`;
+          } else if (item.type === 'lvl2') {
+            bodyHtml += `
+              <div class="lvl-2">
+                <div class="lvl-2-marker">${escapeHtml(item.marker)}</div>
+                <div class="lvl-2-text">${escapeHtml(item.text)}</div>
+              </div>`;
+          } else {
+            bodyHtml += `<div class="doc-justify" style="margin-bottom:4px;">${escapeHtml(item.text)}</div>`;
+          }
+        }
+      }
+
+      // Logo preview di blok TTD
+      const logoHtml = logoData
+        ? `<img src="${logoData.dataUrl}" alt="Logo Instansi" style="max-width:130px; max-height:110px; object-fit:contain;" />`
+        : `<div style="width:120px; height:80px; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:9pt; color:#94a3b8; font-family:Inter,sans-serif;">Logo Instansi</div>`;
+
+      // Halaman Dokumentasi jika ada foto
+      let docsHtml = '';
+      if (photosData.length > 0) {
+        let cells = '';
+        for (let i = 0; i < photosData.length; i += 2) {
+          const p1 = photosData[i];
+          const p2 = photosData[i + 1];
+          cells += `<tr>
+            <td style="width:50%; padding:6px; vertical-align:middle; text-align:center;">
+              <img src="${p1.dataUrl}" style="width:100%; max-height:220px; object-fit:cover; border:1px solid #e2e8f0;" />
+            </td>
+            <td style="width:50%; padding:6px; vertical-align:middle; text-align:center;">
+              ${p2 ? `<img src="${p2.dataUrl}" style="width:100%; max-height:220px; object-fit:cover; border:1px solid #e2e8f0;" />` : ''}
+            </td>
+          </tr>`;
+        }
+        docsHtml = `
+          <div style="border-top:2px dashed #cbd5e1; margin-top:32px; padding-top:24px;">
+            <div style="text-align:center; font-weight:bold; text-decoration:underline; margin-bottom:14px;">DOKUMENTASI</div>
+            <table style="width:100%; border-collapse:collapse;">
+              ${cells}
+            </table>
+          </div>
+        `;
+      }
+
+      document.getElementById('livePreview').innerHTML = `
+        <!-- Kop Atas -->
+        <table style="width:100%; border-collapse:collapse; margin-bottom:8px;">
+          <tr>
+            <td style="font-weight:bold; text-decoration:underline; text-align:left; vertical-align:top;">${escapeHtml(meta.instansi)}</td>
+            <td style="font-weight:bold; text-align:right; vertical-align:top; width:90px;">${escapeHtml(meta.kode)}</td>
+          </tr>
+        </table>
+
+        <!-- Copy ke / Dari -->
+        <div style="margin-bottom:14px; font-weight:normal;">
+          <div>COPY KE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</div>
+          <div>DARI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: COPIES</div>
+        </div>
+
+        <!-- Judul Utama -->
+        <div style="text-align:center; margin-bottom:14px;">
+          <div style="font-weight:bold; text-decoration:underline;">LAPORAN INFORMASI HARIAN</div>
+          <div style="font-weight:bold;">NOMOR : ${escapeHtml(meta.nomor)}</div>
+        </div>
+
+        <!-- Isi Laporan -->
+        <div style="margin-bottom:24px;">
+          ${bodyHtml}
+        </div>
+
+        <!-- Blok Tanda Tangan -->
+        <table style="width:100%; border-collapse:collapse; margin-top:24px;">
+          <tr>
+            <td style="width:45%; vertical-align:middle; text-align:center;">
+              ${logoHtml}
+            </td>
+            <td style="width:55%; vertical-align:top; text-align:center;">
+              <div>${escapeHtml(meta.tanggal)}</div>
+              <div style="font-weight:bold; margin-top:2px;">${escapeHtml(meta.jabatan)}</div>
+              <div style="height:58px;"></div>
+              <div style="font-weight:bold; text-decoration:underline;">${escapeHtml(meta.nama)}</div>
+              <div style="font-weight:bold;">${escapeHtml(meta.nip)}</div>
+            </td>
+          </tr>
+        </table>
+
+        ${docsHtml}
+      `;
+    }
+
+    // =========================================================================
+    // PEMBACAAN GAMBAR (Logo & Foto Dokumentasi)
+    // =========================================================================
+    function readImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const img = new Image();
+          img.onload = () => {
+            const arrReader = new FileReader();
+            arrReader.onload = () => {
+              resolve({
+                name: file.name,
+                dataUrl,
+                arrayBuffer: arrReader.result,
+                width: img.naturalWidth,
+                height: img.naturalHeight
+              });
+            };
+            arrReader.onerror = reject;
+            arrReader.readAsArrayBuffer(file);
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fitDimensions(origW, origH, maxW, maxH) {
+      const ratio = Math.min(maxW / origW, maxH / origH);
+      return {
+        width: Math.round(origW * ratio),
+        height: Math.round(origH * ratio)
+      };
+    }
+
+    // =========================================================================
+    // GENERATOR FILE .DOCX MENGGUNAKAN LIBRARY `docx`
+    // =========================================================================
+    async function generateDocx() {
+      if (!window.docx) {
+        showToast('Library docx gagal dimuat. Pastikan koneksi internet aktif.', true);
+        return;
+      }
+
+      const {
+        Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+        WidthType, AlignmentType, BorderStyle, ImageRun, TabStopType, PageBreak
+      } = window.docx;
+
+      const meta = getMeta();
+      const rawText = document.getElementById('waInput').value.trim();
+
+      if (!rawText) {
+        showToast('Teks chat WA masih kosong. Silakan paste teks atau klik "Muat Contoh WA".', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnDownload');
+      const originalBtnHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Membuat .DOCX...';
+
+      try {
+        const items = parseWhatsAppText(rawText);
+        const noBorder = {
+          top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+          bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+          left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+          right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+          insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+          insideVertical: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }
+        };
+
+        const children = [];
+
+        // 1. Kop Atas: Nama Instansi (kiri, bold+underline) | Kode L.IN.1 (kanan, bold)
+        children.push(
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: noBorder,
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 80, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({
+                        spacing: { after: 0, line: 276 },
+                        children: [
+                          new TextRun({
+                            text: meta.instansi,
+                            font: "Times New Roman",
+                            size: 24,
+                            bold: true,
+                            underline: {}
+                          })
+                        ]
+                      })
+                    ]
+                  }),
+                  new TableCell({
+                    width: { size: 20, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.RIGHT,
+                        spacing: { after: 0, line: 276 },
+                        children: [
+                          new TextRun({
+                            text: meta.kode,
+                            font: "Times New Roman",
+                            size: 24,
+                            bold: true
+                          })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          })
+        );
+
+        // 2. COPY KE & DARI
+        children.push(
+          new Paragraph({
+            spacing: { before: 120, after: 0, line: 276 },
+            tabStops: [{ type: TabStopType.LEFT, position: 1800 }],
+            children: [
+              new TextRun({ text: "COPY KE\t:", font: "Times New Roman", size: 24 })
+            ]
+          }),
+          new Paragraph({
+            spacing: { after: 200, line: 276 },
+            tabStops: [{ type: TabStopType.LEFT, position: 1800 }],
+            children: [
+              new TextRun({ text: "DARI\t: COPIES", font: "Times New Roman", size: 24 })
+            ]
+          })
+        );
+
+        // 3. Judul LAPORAN INFORMASI HARIAN & NOMOR
+        children.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 0, line: 276 },
+            children: [
+              new TextRun({
+                text: "LAPORAN INFORMASI HARIAN",
+                font: "Times New Roman",
+                size: 24,
+                bold: true,
+                underline: {}
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 240, line: 276 },
+            children: [
+              new TextRun({
+                text: `NOMOR : ${meta.nomor}`,
+                font: "Times New Roman",
+                size: 24,
+                bold: true
+              })
+            ]
+          })
+        );
+
+        // 4. Isi Laporan (Hasil Parsing)
+        // 1 cm ≈ 567 twips
+        for (const item of items) {
+          if (item.type === 'section') {
+            children.push(
+              new Paragraph({
+                spacing: { before: 180, after: 80, line: 276 },
+                indent: { left: 450, hanging: 450 },
+                tabStops: [{ type: TabStopType.LEFT, position: 450 }],
+                children: [
+                  new TextRun({
+                    text: `${item.marker}\t${item.text}`,
+                    font: "Times New Roman",
+                    size: 24,
+                    bold: true
+                  })
+                ]
+              })
+            );
+          } else if (item.type === 'lvl0') {
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: { after: 60, line: 276 },
+                indent: { left: 450, hanging: 450 },
+                tabStops: [{ type: TabStopType.LEFT, position: 450 }],
+                children: [
+                  new TextRun({
+                    text: `${item.marker}\t${item.text}`,
+                    font: "Times New Roman",
+                    size: 24
+                  })
+                ]
+              })
+            );
+          } else if (item.type === 'lvl1') {
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: { after: 60, line: 276 },
+                indent: { left: 850, hanging: 400 },
+                tabStops: [{ type: TabStopType.LEFT, position: 850 }],
+                children: [
+                  new TextRun({
+                    text: `${item.marker}\t${item.text}`,
+                    font: "Times New Roman",
+                    size: 24
+                  })
+                ]
+              })
+            );
+          } else if (item.type === 'lvl1-cont') {
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: { after: 60, line: 276 },
+                indent: { left: 850 },
+                children: [
+                  new TextRun({
+                    text: item.text,
+                    font: "Times New Roman",
+                    size: 24
+                  })
+                ]
+              })
+            );
+          } else if (item.type === 'lvl2') {
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: { after: 60, line: 276 },
+                indent: { left: 1250, hanging: 400 },
+                tabStops: [{ type: TabStopType.LEFT, position: 1250 }],
+                children: [
+                  new TextRun({
+                    text: `${item.marker}\t${item.text}`,
+                    font: "Times New Roman",
+                    size: 24
+                  })
+                ]
+              })
+            );
+          } else {
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: { after: 60, line: 276 },
+                children: [
+                  new TextRun({
+                    text: item.text,
+                    font: "Times New Roman",
+                    size: 24
+                  })
+                ]
+              })
+            );
+          }
+        }
+
+        // 5. Blok Tanda Tangan (Logo di kiri | Tanggal, Jabatan, Nama, NIP di kanan)
+        const leftSignCellChildren = [];
+        if (logoData) {
+          const dim = fitDimensions(logoData.width, logoData.height, 145, 115);
+          leftSignCellChildren.push(
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [
+                new ImageRun({
+                  data: logoData.arrayBuffer,
+                  transformation: dim
+                })
+              ]
+            })
+          );
+        } else {
+          leftSignCellChildren.push(new Paragraph({ text: "" }));
+        }
+
+        children.push(
+          new Paragraph({ spacing: { before: 240, after: 0 }, text: "" }),
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: noBorder,
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: 45, type: WidthType.PERCENTAGE },
+                    children: leftSignCellChildren
+                  }),
+                  new TableCell({
+                    width: { size: 55, type: WidthType.PERCENTAGE },
+                    children: [
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 0, line: 276 },
+                        children: [new TextRun({ text: meta.tanggal, font: "Times New Roman", size: 24 })]
+                      }),
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 0, line: 276 },
+                        children: [new TextRun({ text: meta.jabatan, font: "Times New Roman", size: 24, bold: true })]
+                      }),
+                      new Paragraph({ spacing: { before: 650, after: 0 }, text: "" }),
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 0, line: 276 },
+                        children: [
+                          new TextRun({
+                            text: meta.nama,
+                            font: "Times New Roman",
+                            size: 24,
+                            bold: true,
+                            underline: {}
+                          })
+                        ]
+                      }),
+                      new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 0, line: 276 },
+                        children: [new TextRun({ text: meta.nip, font: "Times New Roman", size: 24, bold: true })]
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          })
+        );
+
+        // 6. Halaman Dokumentasi (jika ada foto yang diupload)
+        if (photosData.length > 0) {
+          children.push(
+            new Paragraph({
+              children: [new PageBreak()]
+            }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 200, line: 276 },
+              children: [
+                new TextRun({
+                  text: "DOKUMENTASI",
+                  font: "Times New Roman",
+                  size: 24,
+                  bold: true,
+                  underline: {}
+                })
+              ]
+            })
+          );
+
+          const docRows = [];
+          for (let i = 0; i < photosData.length; i += 2) {
+            const p1 = photosData[i];
+            const p2 = photosData[i + 1];
+
+            const makePhotoCell = (photo) => {
+              if (!photo) {
+                return new TableCell({
+                  width: { size: 50, type: WidthType.PERCENTAGE },
+                  children: [new Paragraph({ text: "" })]
+                });
+              }
+              const dim = fitDimensions(photo.width, photo.height, 260, 210);
+              return new TableCell({
+                width: { size: 50, type: WidthType.PERCENTAGE },
+                margins: { top: 80, bottom: 80, left: 80, right: 80 },
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [
+                      new ImageRun({
+                        data: photo.arrayBuffer,
+                        transformation: dim
+                      })
+                    ]
+                  })
+                ]
+              });
+            };
+
+            docRows.push(new TableRow({ children: [makePhotoCell(p1), makePhotoCell(p2)] }));
+          }
+
+          children.push(
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              borders: noBorder,
+              rows: docRows
+            })
+          );
+        }
+
+        // Buat Dokumen A4 (Margin: Atas/Bawah/Kanan 2 cm = 1134 twips, Kiri 2.5 cm = 1417 twips)
+        const doc = new Document({
+          sections: [
+            {
+              properties: {
+                page: {
+                  size: {
+                    width: 11906, // A4 width in twips
+                    height: 16838 // A4 height in twips
+                  },
+                  margin: {
+                    top: 1134,
+                    right: 1134,
+                    bottom: 1134,
+                    left: 1417
+                  }
+                }
+              },
+              children
+            }
+          ]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        const safeNomor = meta.nomor.replace(/[\/\\:*?"<>|]/g, '_');
+        const fileName = `Laporan_Informasi_Harian_${safeNomor}.docx`;
+        saveAs(blob, fileName);
+        showToast(`Berhasil mengunduh ${fileName}`);
+      } catch (err) {
+        console.error(err);
+        showToast('Terjadi kesalahan saat membuat file DOCX: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnHtml;
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Muat contoh WA saat pertama kali dibuka agar user langsung melihat hasilnya
+      document.getElementById('waInput').value = SAMPLE_WA_TEXT;
+      renderPreview();
+
+      // Update live preview saat mengetik
+      const inputs = [
+        'metaInstansi', 'metaKode', 'metaNomor', 'metaTanggal',
+        'metaJabatan', 'metaNama', 'metaNip', 'waInput'
+      ];
+      inputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', renderPreview);
+      });
+
+      // Toggle panel metadata
+      const toggleMetaBtn = document.getElementById('toggleMetaBtn');
+      const metaContainer = document.getElementById('metaContainer');
+      const toggleMetaText = document.getElementById('toggleMetaText');
+      toggleMetaBtn.addEventListener('click', () => {
+        const isHidden = metaContainer.classList.toggle('hidden');
+        toggleMetaText.textContent = isHidden ? 'Buka' : 'Tutup';
+      });
+
+      // Tombol Muat Contoh WA
+      document.getElementById('btnSample').addEventListener('click', () => {
+        document.getElementById('waInput').value = SAMPLE_WA_TEXT;
+        renderPreview();
+        showToast('Contoh format chat WA dimuat.');
+      });
+
+      // Tombol Bersihkan
+      document.getElementById('btnClear').addEventListener('click', () => {
+        document.getElementById('waInput').value = '';
+        renderPreview();
+        showToast('Teks chat WA dibersihkan.');
+      });
+
+      // Upload Logo
+      document.getElementById('logoInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          logoData = await readImageFile(file);
+          document.getElementById('logoThumb').src = logoData.dataUrl;
+          document.getElementById('logoPreviewBox').classList.remove('hidden');
+          document.getElementById('logoPreviewBox').classList.add('flex');
+          renderPreview();
+          showToast('Logo instansi berhasil ditambahkan.');
+        } catch (err) {
+          showToast('Gagal membaca file logo.', true);
+        }
+      });
+
+      document.getElementById('btnRemoveLogo').addEventListener('click', () => {
+        logoData = null;
+        document.getElementById('logoInput').value = '';
+        document.getElementById('logoPreviewBox').classList.add('hidden');
+        document.getElementById('logoPreviewBox').classList.remove('flex');
+        renderPreview();
+      });
+
+      // Upload Foto Dokumentasi
+      document.getElementById('photosInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files);
+        if (files.length === 0) return;
+        try {
+          const loaded = await Promise.all(files.map(readImageFile));
+          photosData = loaded;
+          document.getElementById('photoCountLabel').textContent = `${photosData.length} foto dipilih`;
+          document.getElementById('btnClearPhotos').classList.remove('hidden');
+          renderPreview();
+          showToast(`${photosData.length} foto dokumentasi siap dimasukkan ke DOCX.`);
+        } catch (err) {
+          showToast('Gagal membaca sebagian foto dokumentasi.', true);
+        }
+      });
+
+      document.getElementById('btnClearPhotos').addEventListener('click', () => {
+        photosData = [];
+        document.getElementById('photosInput').value = '';
+        document.getElementById('photoCountLabel').textContent = '0 foto dipilih';
+        document.getElementById('btnClearPhotos').classList.add('hidden');
+        renderPreview();
+      });
+
+      // Tombol Download DOCX
+      document.getElementById('btnDownload').addEventListener('click', generateDocx);
+    });
+  </script>
+</body>
+</html>
