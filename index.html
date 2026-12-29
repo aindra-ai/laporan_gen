@@ -95,6 +95,21 @@
       text-align: justify;
     }
 
+    .doc-bullet {
+      display: flex;
+      align-items: flex-start;
+      padding-left: 56px;
+      margin-bottom: 3px;
+    }
+    .doc-bullet-marker {
+      flex: 0 0 18px;
+      text-align: left;
+    }
+    .doc-bullet-text {
+      flex: 1;
+      text-align: justify;
+    }
+
     .doc-section-heading {
       display: flex;
       font-weight: bold;
@@ -132,7 +147,6 @@
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-emerald-800 border border-emerald-600 flex items-center justify-center shrink-0">
-          <!-- Icon Dokumen SVG -->
           <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
           </svg>
@@ -154,13 +168,13 @@
     </div>
   </header>
 
-  <!-- Toast / Kotak Notifikasi (Pengganti alert) -->
+  <!-- Toast / Kotak Notifikasi -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 transition-all">
     <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
     <span id="toastMessage">Notifikasi</span>
   </div>
 
-  <!-- Layout Utama: Panel Kiri (Input) & Panel Kanan (Live Preview) -->
+  <!-- Layout Utama -->
   <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
 
     <!-- PANEL KIRI: Form Input & Paste Chat WA -->
@@ -234,7 +248,7 @@
         <div class="p-4 flex flex-col gap-2">
           <textarea id="waInput" rows="12" placeholder="Paste isi laporan dari WhatsApp di sini..." class="w-full p-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 resize-y leading-relaxed"></textarea>
           <p class="text-[11px] text-slate-500">
-            * Otomatis membersihkan tanda bintang WhatsApp (<code class="bg-slate-100 px-1 rounded">*teks*</code>), mengabaikan baris <code class="bg-slate-100 px-1 rounded">KEPADA YTH.</code>, <code class="bg-slate-100 px-1 rounded">DARI:</code>, <code class="bg-slate-100 px-1 rounded">Perihal:</code>, <code class="bg-slate-100 px-1 rounded">*DUM*</code>, serta memperbaiki urutan huruf/angka yang terlewat secara otomatis.
+            * Membersihkan format bold WA (<code class="bg-slate-100 px-1 rounded">*teks*</code>) tanpa menghapus bullet (<code class="bg-slate-100 px-1 rounded">•</code>, <code class="bg-slate-100 px-1 rounded">·</code>, <code class="bg-slate-100 px-1 rounded">-</code>, atau <code class="bg-slate-100 px-1 rounded">* </code> di awal baris), mengabaikan blok pembuka &amp; <code class="bg-slate-100 px-1 rounded">*DUM*</code>, serta memperbaiki urutan huruf/angka otomatis.
           </p>
         </div>
       </div>
@@ -282,9 +296,7 @@
       </div>
 
       <div class="overflow-x-auto pb-8">
-        <div id="livePreview" class="a4-paper rounded-sm mx-auto">
-          <!-- Konten preview dirender di sini oleh JavaScript -->
-        </div>
+        <div id="livePreview" class="a4-paper rounded-sm mx-auto"></div>
       </div>
     </section>
 
@@ -294,10 +306,9 @@
     // =========================================================================
     // STATE APLIKASI
     // =========================================================================
-    let logoData = null; // { dataUrl, arrayBuffer, width, height, type }
-    let photosData = []; // Array of { dataUrl, arrayBuffer, width, height, type, name }
+    let logoData = null;
+    let photosData = [];
 
-    // Contoh Teks Chat WA Default (L.IN.1 Aceh Utara)
     const SAMPLE_WA_TEXT = `KEPADA YTH.
 *KEPALA KEJAKSAAN NEGERI ACEH UTARA*
 
@@ -312,57 +323,23 @@ IZIN MELAPORKAN.
 
 1). Bahwa pada hari Minggu tanggal 27 Desember 2026, telah dilaksanakan kegiatan Tabligh Akbar bertemakan “Cahaya Ukhuwah, Energi Keberkahan Menuju Aceh Utara Bangkit”, bertempat di halaman Kantor Bupati Aceh Utara, Desa Alue Drien, Kecamatan Lhoksukon, Kabupaten Aceh Utara.
 
-2). Bahwa kegiatan tersebut merupakan bagian dari kegiatan keagamaan dan silaturahmi Pemerintah Kabupaten Aceh Utara bersama unsur Forkopimda, pihak Badan Pengelola Migas Aceh (BPMA), PT Pema Global Energi (PGE), tokoh agama, tokoh masyarakat, serta masyarakat Kabupaten Aceh Utara, dengan menghadirkan penceramah nasional Ustadz Prof. H. Abdul Somad Batubara, Lc., D.E.S.A., Ph.D. (UAS).
+2). Bahwa kegiatan tersebut dihadiri oleh unsur Forkopimda dan pemangku kepentingan terkait, dengan perwakilan sebagai berikut:
+· Bupati Aceh Utara a.n. H. Ismail A. Jalil, S.E., M.M.;
+· Kepala Kejaksaan Negeri Aceh Utara diwakili oleh Kasubsi II Intelijen Kejaksaan Negeri Aceh Utara a.n. Tirta Rizky Ramadhan, S.H.;
 
-3). Bahwa adapun pejabat dan tokoh yang hadir dalam kegiatan tersebut di antaranya:
-
-a. Ustadz Prof. H. Abdul Somad Batubara, Lc., D.E.S.A., Ph.D. (UAS).
-
-b. Wakil Gubernur Aceh, H. Fadhlullah, S.E.
-
-c. Wakil Bupati Aceh Utara, Tarmizi.
-
-d. Ketua DPRK Aceh Utara, Arafat Ali.
-
-e. Dandim 0103/Aceh Utara, Letkol Inf Faisal, S.Sos., M.Si.
-
-f. Kapolres Aceh Utara, AKBP Risnan Aldino, S.I.K., M.Si.
-
-g. Kapolres Lhokseumawe, AKBP T. Ricki Fadlianshah, S.I.K., M.H.
-
-i. Ketua MPU Aceh Utara, Tgk. H. Abdul Manan (Abu Manan Blang Jruen).
-
-j. Ketua KPA Wilayah Pase, Saiful Bahri alias Pon Yahya.
-
-k. Ketua DPW PA Aceh Utara, M. Jhony, S.H.
-
-l. Sekretaris Daerah Kabupaten Aceh Utara, Dayan Albar, S.Sos., M.A.P.
-
-m. Asisten I Setdakab Aceh Utara, Fauzan, S.STP., M.P.A.
-
-n. Asisten II Setdakab Aceh Utara, M. Nasir, S.Sos., M.Si.
-
-o. Asisten III Setdakab Aceh Utara, Fauzi Saputra, S.IP.
-
-4). Bahwa rangkaian kegiatan Tabligh Akbar tersebut dilaksanakan dengan susunan sebagai berikut:
+3). Bahwa rangkaian kegiatan Tabligh Akbar tersebut dilaksanakan dengan susunan sebagai berikut:
 
 a. Pukul 19.00 s.d. 20.00 WIB – Pembacaan Surah Yasin Bersama.
 
-Kegiatan diawali dengan pembacaan Surah Yasin secara bersama-sama oleh masyarakat Kabupaten Aceh Utara yang hadir, dipimpin oleh Tgk. Jamaluddin Ismail alias Walidi selaku Imam Masjid Agung Lhoksukon.
+Kegiatan diawali dengan pembacaan Surah Yasin secara bersama-sama oleh masyarakat Kabupaten Aceh Utara yang hadir.
 
 b. Pukul 21.05 s.d. 21.15 WIB – Sambutan Wakil Bupati Aceh Utara.
 
-Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utara, Tarmizi, yang pada pokoknya menyampaikan:
+Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utara, yang pada pokoknya menyampaikan:
 
-1. Ucapan terima kasih dan apresiasi kepada UAS, Wakil Gubernur Aceh, unsur Forkopimda, BPMA, PT PGE, para ulama, tokoh masyarakat, serta seluruh masyarakat yang telah hadir.
+1. Ucapan terima kasih dan apresiasi kepada seluruh tamu undangan dan masyarakat yang hadir.
 
-2. Kegiatan tersebut merupakan momentum untuk mempererat tali silaturahmi, memperkuat ukhuwah Islamiyah, dan membangun persatuan seluruh elemen masyarakat Aceh Utara.
-
-c. Pukul 21.15 s.d. 23.15 WIB – Tabligh Akbar oleh UAS dan Doa Bersama.
-
-Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. Abdul Somad Batubara, Lc., D.E.S.A., Ph.D. (UAS), dengan tema “Cahaya Ukhuwah, Energi Keberkahan Menuju Aceh Utara Bangkit”.
-
-5). Bahwa seluruh rangkaian kegiatan Tabligh Akbar berakhir pada pukul 23.30 WIB dalam keadaan aman dan kondusif.
+2. Momentum mempererat tali silaturahmi serta memperkuat ukhuwah Islamiyah.
 
 *II. SUMBER INFORMASI*
 
@@ -372,15 +349,11 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
 
 *III. TREND PERKEMBANGAN/PERKIRAAN*
 
-1). Bahwa pelaksanaan Tabligh Akbar yang melibatkan unsur pemerintah daerah, Forkopimda, ulama, tokoh masyarakat, BPMA, dan PT PGE menunjukkan adanya sinergi dalam memperkuat persatuan serta mendukung pembangunan daerah.
-
-2). Bahwa pesan ceramah mengenai ukhuwah Islamiyah, persatuan, menghindari provokasi, dan kepedulian sosial berpotensi memperkuat solidaritas masyarakat.
+1). Bahwa pelaksanaan kegiatan menunjukkan adanya sinergi dalam memperkuat persatuan serta mendukung pembangunan daerah.
 
 *IV. PENDAPAT/SARAN*
 
-1). Agar Pemerintah Kabupaten Aceh Utara bersama unsur Forkopimda, ulama, dan tokoh masyarakat terus memperkuat koordinasi serta pembinaan masyarakat guna menjaga persatuan, kerukunan, dan stabilitas sosial.
-
-2). Agar Seksi Intelijen Kejaksaan Negeri Aceh Utara melakukan pemantauan terhadap perkembangan situasi sosial dan potensi kerawanan di tengah masyarakat.
+1). Agar Seksi Intelijen Kejaksaan Negeri Aceh Utara melakukan pemantauan terhadap perkembangan situasi sosial dan potensi kerawanan di tengah masyarakat.
 
 *DUM*`;
 
@@ -414,6 +387,15 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
         .replace(/'/g, "&#039;");
     }
 
+    function normalizePunctuationSpacing(text) {
+      // Rapikan spasi setelah tanda baca umum tanpa merusak singkatan/URL/desimal
+      return text
+        .replace(/,\s*(?=[A-Za-z])/g, ', ')
+        .replace(/;\s*(?=[A-Za-z])/g, '; ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
     function getMeta() {
       return {
         instansi: document.getElementById('metaInstansi').value.trim() || 'KEJAKSAAN NEGERI ACEH UTARA',
@@ -430,22 +412,28 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
     // PARSER CERDAS CHAT WA -> STRUKTUR DOKUMEN L.IN.1
     // =========================================================================
     function cleanWaStars(line) {
-      // Menghapus tanda bintang format WhatsApp (*teks*)
-      return line.replace(/\*/g, '').trim();
+      let s = line.trim();
+      // Jika diawali "* " (bullet WA), ubah menjadi "• " agar tidak hilang
+      s = s.replace(/^\*\s+/, '• ');
+      // Hapus tanda bintang pembungkus bold (*teks* -> teks)
+      s = s.replace(/\*([^*\n]+)\*/g, '$1');
+      // Bersihkan sisa bintang yatim di luar bullet awal
+      s = s.replace(/\*+/g, '');
+      return s.trim();
     }
 
     function parseWhatsAppText(rawText) {
       const lines = rawText.split(/\r?\n/);
       const items = [];
 
-      let skipHeaderMode = true; // Abaikan baris KEPADA YTH., DARI:, Perihal:, dll. sebelum bagian I.
+      let skipHeaderMode = true;
       let lvl0Counter = 0;
       let lvl1Counter = 0;
       let lvl2Counter = 0;
       let currentContextLevel = 0;
 
       for (let i = 0; i < lines.length; i++) {
-        let line = cleanWaStars(lines[i]);
+        const line = cleanWaStars(lines[i]);
         if (!line) continue;
 
         const upper = line.toUpperCase();
@@ -453,14 +441,13 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
         // Abaikan penutup *DUM*
         if (upper === 'DUM' || upper === 'DUM.' || upper === 'WASSALAM') continue;
 
-        // Deteksi Heading Utama Bagian (I., II., III., IV.)
+        // Deteksi Heading Utama Bagian (I., II., III., IV., V.)
         const sectionMatch = line.match(/^(I{1,3}|IV|V)\.\s*(.+)$/i);
         if (sectionMatch) {
           skipHeaderMode = false;
           const roman = sectionMatch[1].toUpperCase();
           let title = sectionMatch[2].trim().toUpperCase();
 
-          // Normalisasi nama heading sesuai standar L.IN.1
           if (title.includes('TREND PERKEMBANGAN')) {
             title = 'TREND PERKEMBANGAN';
           } else if (title.includes('PENDAPAT/SARAN') || title.includes('SARAN')) {
@@ -469,11 +456,10 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
 
           items.push({
             type: 'section',
-            marker: roman + '.',
+            marker: `${roman}.`,
             text: title
           });
 
-          // Reset penomoran setiap masuk bagian baru
           lvl0Counter = 0;
           lvl1Counter = 0;
           lvl2Counter = 0;
@@ -481,7 +467,7 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           continue;
         }
 
-        // Abaikan blok pembuka WA sebelum "I. INFORMASI DIPEROLEH"
+        // Abaikan blok pembuka WA sebelum Bagian I
         if (skipHeaderMode) {
           if (
             upper.startsWith('KEPADA YTH') ||
@@ -493,13 +479,27 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           ) {
             continue;
           }
-          // Jika tidak ada heading sama sekali, tetap masukkan agar tidak kosong
           if (rawText.toUpperCase().includes('I.')) {
             continue;
           }
         }
 
-        // Level 0: Pola "1). teks" atau "1) teks"
+        // Bullet list (•, ·, ●, ▪, ▸, -, –, —)
+        const bulletMatch = line.match(/^[•·●▪▸\-–—]\s*(.+)$/);
+        if (bulletMatch) {
+          const bulletText = normalizePunctuationSpacing(bulletMatch[1]);
+          if (bulletText) {
+            items.push({
+              type: 'bullet',
+              marker: '•',
+              text: bulletText,
+              depth: currentContextLevel >= 1 ? 2 : 1
+            });
+          }
+          continue;
+        }
+
+        // Level 0: Pola "1)." atau "1)"
         const lvl0Match = line.match(/^\d+\)\s*\.?\s*(.+)$/);
         if (lvl0Match) {
           lvl0Counter++;
@@ -509,27 +509,27 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           items.push({
             type: 'lvl0',
             marker: `${lvl0Counter}).`,
-            text: lvl0Match[1].trim()
+            text: normalizePunctuationSpacing(lvl0Match[1])
           });
           continue;
         }
 
-        // Level 1: Pola "a. teks" (memperbaiki urutan huruf otomatis jika ada yang terlewat)
+        // Level 1: Pola "a. teks" (perbaikan urutan huruf otomatis)
         const lvl1Match = line.match(/^[a-zA-Z]\.\s+(.+)$/);
         if (lvl1Match && lvl0Counter > 0) {
-          const letter = String.fromCharCode(97 + lvl1Counter); // 97 = 'a'
+          const letter = String.fromCharCode(97 + lvl1Counter);
           lvl1Counter++;
           lvl2Counter = 0;
           currentContextLevel = 1;
           items.push({
             type: 'lvl1',
             marker: `${letter}.`,
-            text: lvl1Match[1].trim()
+            text: normalizePunctuationSpacing(lvl1Match[1])
           });
           continue;
         }
 
-        // Level 2: Pola "1. teks" di dalam item huruf (a., b., ...)
+        // Level 2: Pola "1. teks"
         const lvl2Match = line.match(/^\d+\.\s+(.+)$/);
         if (lvl2Match) {
           if (lvl1Counter > 0) {
@@ -538,10 +538,9 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
             items.push({
               type: 'lvl2',
               marker: `${lvl2Counter}.`,
-              text: lvl2Match[1].trim()
+              text: normalizePunctuationSpacing(lvl2Match[1])
             });
           } else {
-            // Jika tidak berada di bawah huruf, anggap Level 0
             lvl0Counter++;
             lvl1Counter = 0;
             lvl2Counter = 0;
@@ -549,17 +548,17 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
             items.push({
               type: 'lvl0',
               marker: `${lvl0Counter}).`,
-              text: lvl2Match[1].trim()
+              text: normalizePunctuationSpacing(lvl2Match[1])
             });
           }
           continue;
         }
 
-        // Paragraf lanjutan (misalnya deskripsi di bawah "a. Pukul 19.00...")
+        // Paragraf lanjutan
         items.push({
           type: currentContextLevel >= 1 ? 'lvl1-cont' : 'body',
           marker: '',
-          text: line
+          text: normalizePunctuationSpacing(line)
         });
       }
 
@@ -609,18 +608,23 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
                 <div class="lvl-2-marker">${escapeHtml(item.marker)}</div>
                 <div class="lvl-2-text">${escapeHtml(item.text)}</div>
               </div>`;
+          } else if (item.type === 'bullet') {
+            const padLeft = item.depth === 2 ? '72px' : '50px';
+            bodyHtml += `
+              <div class="doc-bullet" style="padding-left:${padLeft};">
+                <div class="doc-bullet-marker">${escapeHtml(item.marker)}</div>
+                <div class="doc-bullet-text">${escapeHtml(item.text)}</div>
+              </div>`;
           } else {
             bodyHtml += `<div class="doc-justify" style="margin-bottom:4px;">${escapeHtml(item.text)}</div>`;
           }
         }
       }
 
-      // Logo preview di blok TTD
       const logoHtml = logoData
         ? `<img src="${logoData.dataUrl}" alt="Logo Instansi" style="max-width:130px; max-height:110px; object-fit:contain;" />`
         : `<div style="width:120px; height:80px; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:9pt; color:#94a3b8; font-family:Inter,sans-serif;">Logo Instansi</div>`;
 
-      // Halaman Dokumentasi jika ada foto
       let docsHtml = '';
       if (photosData.length > 0) {
         let cells = '';
@@ -647,7 +651,6 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
       }
 
       document.getElementById('livePreview').innerHTML = `
-        <!-- Kop Atas -->
         <table style="width:100%; border-collapse:collapse; margin-bottom:8px;">
           <tr>
             <td style="font-weight:bold; text-decoration:underline; text-align:left; vertical-align:top;">${escapeHtml(meta.instansi)}</td>
@@ -655,24 +658,20 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           </tr>
         </table>
 
-        <!-- Copy ke / Dari -->
         <div style="margin-bottom:14px; font-weight:normal;">
           <div>COPY KE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</div>
           <div>DARI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: COPIES</div>
         </div>
 
-        <!-- Judul Utama -->
         <div style="text-align:center; margin-bottom:14px;">
           <div style="font-weight:bold; text-decoration:underline;">LAPORAN INFORMASI HARIAN</div>
           <div style="font-weight:bold;">NOMOR : ${escapeHtml(meta.nomor)}</div>
         </div>
 
-        <!-- Isi Laporan -->
         <div style="margin-bottom:24px;">
           ${bodyHtml}
         </div>
 
-        <!-- Blok Tanda Tangan -->
         <table style="width:100%; border-collapse:collapse; margin-top:24px;">
           <tr>
             <td style="width:45%; vertical-align:middle; text-align:center;">
@@ -771,7 +770,7 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
 
         const children = [];
 
-        // 1. Kop Atas: Nama Instansi (kiri, bold+underline) | Kode L.IN.1 (kanan, bold)
+        // 1. Kop Atas
         children.push(
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
@@ -837,7 +836,7 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           })
         );
 
-        // 3. Judul LAPORAN INFORMASI HARIAN & NOMOR
+        // 3. Judul
         children.push(
           new Paragraph({
             alignment: AlignmentType.CENTER,
@@ -866,8 +865,7 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           })
         );
 
-        // 4. Isi Laporan (Hasil Parsing)
-        // 1 cm ≈ 567 twips
+        // 4. Isi Laporan
         for (const item of items) {
           if (item.type === 'section') {
             children.push(
@@ -948,6 +946,23 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
                 ]
               })
             );
+          } else if (item.type === 'bullet') {
+            const leftIndent = item.depth === 2 ? 1250 : 900;
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.JUSTIFIED,
+                spacing: { after: 60, line: 276 },
+                indent: { left: leftIndent, hanging: 300 },
+                tabStops: [{ type: TabStopType.LEFT, position: leftIndent }],
+                children: [
+                  new TextRun({
+                    text: `•\t${item.text}`,
+                    font: "Times New Roman",
+                    size: 24
+                  })
+                ]
+              })
+            );
           } else {
             children.push(
               new Paragraph({
@@ -965,7 +980,7 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           }
         }
 
-        // 5. Blok Tanda Tangan (Logo di kiri | Tanggal, Jabatan, Nama, NIP di kanan)
+        // 5. Blok Tanda Tangan
         const leftSignCellChildren = [];
         if (logoData) {
           const dim = fitDimensions(logoData.width, logoData.height, 145, 115);
@@ -1036,12 +1051,10 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           })
         );
 
-        // 6. Halaman Dokumentasi (jika ada foto yang diupload)
+        // 6. Halaman Dokumentasi
         if (photosData.length > 0) {
           children.push(
-            new Paragraph({
-              children: [new PageBreak()]
-            }),
+            new Paragraph({ children: [new PageBreak()] }),
             new Paragraph({
               alignment: AlignmentType.CENTER,
               spacing: { after: 200, line: 276 },
@@ -1099,22 +1112,13 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           );
         }
 
-        // Buat Dokumen A4 (Margin: Atas/Bawah/Kanan 2 cm = 1134 twips, Kiri 2.5 cm = 1417 twips)
         const doc = new Document({
           sections: [
             {
               properties: {
                 page: {
-                  size: {
-                    width: 11906, // A4 width in twips
-                    height: 16838 // A4 height in twips
-                  },
-                  margin: {
-                    top: 1134,
-                    right: 1134,
-                    bottom: 1134,
-                    left: 1417
-                  }
+                  size: { width: 11906, height: 16838 },
+                  margin: { top: 1134, right: 1134, bottom: 1134, left: 1417 }
                 }
               },
               children
@@ -1140,11 +1144,9 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
     // EVENT LISTENERS
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
-      // Muat contoh WA saat pertama kali dibuka agar user langsung melihat hasilnya
       document.getElementById('waInput').value = SAMPLE_WA_TEXT;
       renderPreview();
 
-      // Update live preview saat mengetik
       const inputs = [
         'metaInstansi', 'metaKode', 'metaNomor', 'metaTanggal',
         'metaJabatan', 'metaNama', 'metaNip', 'waInput'
@@ -1153,7 +1155,6 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
         document.getElementById(id).addEventListener('input', renderPreview);
       });
 
-      // Toggle panel metadata
       const toggleMetaBtn = document.getElementById('toggleMetaBtn');
       const metaContainer = document.getElementById('metaContainer');
       const toggleMetaText = document.getElementById('toggleMetaText');
@@ -1162,21 +1163,18 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
         toggleMetaText.textContent = isHidden ? 'Buka' : 'Tutup';
       });
 
-      // Tombol Muat Contoh WA
       document.getElementById('btnSample').addEventListener('click', () => {
         document.getElementById('waInput').value = SAMPLE_WA_TEXT;
         renderPreview();
         showToast('Contoh format chat WA dimuat.');
       });
 
-      // Tombol Bersihkan
       document.getElementById('btnClear').addEventListener('click', () => {
         document.getElementById('waInput').value = '';
         renderPreview();
         showToast('Teks chat WA dibersihkan.');
       });
 
-      // Upload Logo
       document.getElementById('logoInput').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1187,7 +1185,7 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
           document.getElementById('logoPreviewBox').classList.add('flex');
           renderPreview();
           showToast('Logo instansi berhasil ditambahkan.');
-        } catch (err) {
+        } catch {
           showToast('Gagal membaca file logo.', true);
         }
       });
@@ -1200,18 +1198,16 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
         renderPreview();
       });
 
-      // Upload Foto Dokumentasi
       document.getElementById('photosInput').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files);
         if (files.length === 0) return;
         try {
-          const loaded = await Promise.all(files.map(readImageFile));
-          photosData = loaded;
+          photosData = await Promise.all(files.map(readImageFile));
           document.getElementById('photoCountLabel').textContent = `${photosData.length} foto dipilih`;
           document.getElementById('btnClearPhotos').classList.remove('hidden');
           renderPreview();
           showToast(`${photosData.length} foto dokumentasi siap dimasukkan ke DOCX.`);
-        } catch (err) {
+        } catch {
           showToast('Gagal membaca sebagian foto dokumentasi.', true);
         }
       });
@@ -1224,7 +1220,6 @@ Kegiatan dilanjutkan dengan ceramah agama yang disampaikan oleh Ustadz Prof. H. 
         renderPreview();
       });
 
-      // Tombol Download DOCX
       document.getElementById('btnDownload').addEventListener('click', generateDocx);
     });
   </script>
