@@ -653,16 +653,24 @@ IZIN MELAPORKAN.
       }
 
       document.getElementById('livePreview').innerHTML = `
-        <!-- Kop Atas + COPY KE / DARI di bawah L.IN.1 -->
+        <!-- Kop Atas + L.IN.1 / COPY KE / DARI mentok kanan -->
         <table style="width:100%; border-collapse:collapse; margin-bottom:14px;">
           <tr>
             <td style="font-weight:bold; text-decoration:underline; text-align:left; vertical-align:top;">
               ${escapeHtml(meta.instansi)}
             </td>
-            <td style="text-align:left; vertical-align:top; width:220px;">
+            <td style="text-align:right; vertical-align:top; white-space:nowrap;">
               <div style="font-weight:bold; margin-bottom:4px;">${escapeHtml(meta.kode)}</div>
-              <div>COPY KE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</div>
-              <div>DARI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: COPIES</div>
+              <table style="border-collapse:collapse; margin-left:auto; text-align:left;">
+                <tr>
+                  <td style="padding-right:10px;">COPY KE</td>
+                  <td>:</td>
+                </tr>
+                <tr>
+                  <td style="padding-right:10px;">DARI</td>
+                  <td>: COPIES</td>
+                </tr>
+              </table>
             </td>
           </tr>
         </table>
@@ -774,7 +782,7 @@ IZIN MELAPORKAN.
 
         const children = [];
 
-        // 1. Kop Atas: Instansi di kiri | L.IN.1 + COPY KE + DARI di kanan
+        // 1. Kop Atas: Instansi di kiri | L.IN.1 + COPY KE + DARI mentok kanan
         children.push(
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
@@ -783,7 +791,7 @@ IZIN MELAPORKAN.
               new TableRow({
                 children: [
                   new TableCell({
-                    width: { size: 62, type: WidthType.PERCENTAGE },
+                    width: { size: 65, type: WidthType.PERCENTAGE },
                     children: [
                       new Paragraph({
                         spacing: { after: 0, line: 276 },
@@ -800,9 +808,10 @@ IZIN MELAPORKAN.
                     ]
                   }),
                   new TableCell({
-                    width: { size: 38, type: WidthType.PERCENTAGE },
+                    width: { size: 35, type: WidthType.PERCENTAGE },
                     children: [
                       new Paragraph({
+                        alignment: AlignmentType.RIGHT,
                         spacing: { after: 40, line: 276 },
                         children: [
                           new TextRun({
@@ -814,17 +823,17 @@ IZIN MELAPORKAN.
                         ]
                       }),
                       new Paragraph({
+                        alignment: AlignmentType.RIGHT,
                         spacing: { after: 0, line: 276 },
-                        tabStops: [{ type: TabStopType.LEFT, position: 1300 }],
                         children: [
-                          new TextRun({ text: "COPY KE\t:", font: "Times New Roman", size: 24 })
+                          new TextRun({ text: "COPY KE   :", font: "Times New Roman", size: 24 })
                         ]
                       }),
                       new Paragraph({
+                        alignment: AlignmentType.RIGHT,
                         spacing: { after: 200, line: 276 },
-                        tabStops: [{ type: TabStopType.LEFT, position: 1300 }],
                         children: [
-                          new TextRun({ text: "DARI\t: COPIES", font: "Times New Roman", size: 24 })
+                          new TextRun({ text: "DARI   : COPIES", font: "Times New Roman", size: 24 })
                         ]
                       })
                     ]
