@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Laporan Informasi dari Chat WA ke DOCX</title>
+  <title>Generator Laporan Informasi Harian (L.IN.1) dari Chat WA ke DOCX</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter untuk UI & Times New Roman fallback -->
@@ -98,7 +98,7 @@
     .doc-bullet {
       display: flex;
       align-items: flex-start;
-      padding-left: 56px;
+      padding-left: 28px;
       margin-bottom: 3px;
     }
     .doc-bullet-marker {
@@ -147,12 +147,13 @@
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-lg bg-emerald-800 border border-emerald-600 flex items-center justify-center shrink-0">
+          <!-- Icon Dokumen SVG -->
           <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Generator Laporan</h1>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Generator Laporan Informasi Harian (L.IN.1)</h1>
           <p class="text-xs text-emerald-200/90">Konversi Otomatis Chat WhatsApp ke Format Microsoft Word (.DOCX)</p>
         </div>
       </div>
@@ -174,7 +175,7 @@
     <span id="toastMessage">Notifikasi</span>
   </div>
 
-  <!-- Layout Utama -->
+  <!-- Layout Utama: Panel Kiri (Input) & Panel Kanan (Live Preview) -->
   <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
 
     <!-- PANEL KIRI: Form Input & Paste Chat WA -->
@@ -203,7 +204,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat & Tanggal</label>
-            <input id="metaTanggal" type="text" value="Lhoksukon, 27 Desember 2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+            <input id="metaTanggal" type="text" value="Lhoksukon, 30 Desember 2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
           </div>
 
           <div class="sm:col-span-2">
@@ -248,7 +249,7 @@
         <div class="p-4 flex flex-col gap-2">
           <textarea id="waInput" rows="12" placeholder="Paste isi laporan dari WhatsApp di sini..." class="w-full p-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 resize-y leading-relaxed"></textarea>
           <p class="text-[11px] text-slate-500">
-            * Membersihkan format bold WA (<code class="bg-slate-100 px-1 rounded">*teks*</code>) tanpa menghapus bullet (<code class="bg-slate-100 px-1 rounded">•</code>, <code class="bg-slate-100 px-1 rounded">·</code>, <code class="bg-slate-100 px-1 rounded">-</code>, atau <code class="bg-slate-100 px-1 rounded">* </code> di awal baris), mengabaikan blok pembuka &amp; <code class="bg-slate-100 px-1 rounded">*DUM*</code>, serta memperbaiki urutan huruf/angka otomatis.
+            * Otomatis membersihkan format WA (<code class="bg-slate-100 px-1 rounded">*teks*</code> / <code class="bg-slate-100 px-1 rounded">_teks_</code>), mengabaikan blok pembuka &amp; <code class="bg-slate-100 px-1 rounded">*DUM*</code>, mempertahankan bullet <code class="bg-slate-100 px-1 rounded">-</code>, serta mencegah poin utama (<code class="bg-slate-100 px-1 rounded">5.</code>, <code class="bg-slate-100 px-1 rounded">6.</code>) masuk ke sub-poin huruf.
           </p>
         </div>
       </div>
@@ -296,7 +297,9 @@
       </div>
 
       <div class="overflow-x-auto pb-8">
-        <div id="livePreview" class="a4-paper rounded-sm mx-auto"></div>
+        <div id="livePreview" class="a4-paper rounded-sm mx-auto">
+          <!-- Konten preview dirender di sini oleh JavaScript -->
+        </div>
       </div>
     </section>
 
@@ -309,7 +312,11 @@
     let logoData = null;
     let photosData = [];
 
-    const SAMPLE_WA_TEXT = `KEPADA YTH.
+    const SAMPLE_WA_TEXT = `_R A H A S I A_
+
+*LAPINHAR*
+
+KEPADA YTH.
 *KEPALA KEJAKSAAN NEGERI ACEH UTARA*
 
 DARI:
@@ -317,43 +324,49 @@ DARI:
 
 IZIN MELAPORKAN.
 
-*Perihal: Pelaksanaan Tabligh Akbar Bertemakan “Cahaya Ukhuwah, Energi Keberkahan Menuju Aceh Utara Bangkit” di Halaman Kantor Bupati Aceh Utara*
+*Perihal: Pelaksanaan Penyerahan Tersangka dan Barang Bukti (Tahap II) Tindak Pidana Penelantaran Anak oleh Penyidik Polres Aceh Utara*
 
 *I. INFORMASI DIPEROLEH*
+1. Bahwa pada hari ini Rabu, tanggal 30 Desember 2026, sekira pukul 10.30 WIB, bertempat di Ruang Tahap II Kejaksaan Negeri Aceh Utara, telah dilaksanakan kegiatan Penyerahan Tersangka dan Barang Bukti (Tahap II) dalam perkara dugaan tindak pidana penelantaran anak oleh Penyidik Polres Aceh Utara.
 
-1). Bahwa pada hari Minggu tanggal 27 Desember 2026, telah dilaksanakan kegiatan Tabligh Akbar bertemakan “Cahaya Ukhuwah, Energi Keberkahan Menuju Aceh Utara Bangkit”, bertempat di halaman Kantor Bupati Aceh Utara, Desa Alue Drien, Kecamatan Lhoksukon, Kabupaten Aceh Utara.
+2. Bahwa dalam pelaksanaan penyerahan tersangka dan barang bukti (Tahap II) tersebut, Penyidik Polres Aceh Utara menyerahkan seorang tersangka dengan identitas sebagai berikut:
+- Nama Lengkap : LISTRI YANI BINTI NURDIN
+- Tempat Lahir : Ulee Tuy
+- Umur/Tanggal Lahir : 33 Tahun / 25 Juli 1993
+- Jenis Kelamin : Perempuan
+- Kebangsaan/Kewarganegaraan : Indonesia
+- Tempat Tinggal : Gampong Cot Dah, Kecamatan Tanah Luas, Kabupaten Aceh Utara
+- Agama : Islam
+- Pekerjaan : Mengurus Rumah Tangga
 
-2). Bahwa kegiatan tersebut dihadiri oleh unsur Forkopimda dan pemangku kepentingan terkait, dengan perwakilan sebagai berikut:
-· Bupati Aceh Utara a.n. H. Ismail A. Jalil, S.E., M.M.;
-· Kepala Kejaksaan Negeri Aceh Utara diwakili oleh Kasubsi II Intelijen Kejaksaan Negeri Aceh Utara a.n. Tirta Rizky Ramadhan, S.H.;
+3. Bahwa tersangka diduga melakukan tindak pidana "Menelantarkan Anak" sebagaimana diatur dalam Pasal 76B jo. Pasal 77B Undang-Undang Nomor 35 Tahun 2014 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2002 tentang Perlindungan Anak jo. Pasal 429 ayat (1) KUHP.
 
-3). Bahwa rangkaian kegiatan Tabligh Akbar tersebut dilaksanakan dengan susunan sebagai berikut:
+4. Bahwa dalam perkara tersebut, barang bukti yang diserahkan oleh Penyidik Polres Aceh Utara kepada Jaksa Penuntut Umum berupa:
+   a. Asli 1 (satu) lembar Surat Keterangan Nikah Nomor B-020/Kua.01.06//Pw.01/01/2018 tanggal 23 Januari 2018 yang dikeluarkan oleh Kepala Kantor Urusan Agama Kecamatan Tanah Luas;
+   b. Fotokopi 1 (satu) lembar Kartu Keluarga Nomor 1108121109200002 yang dikeluarkan oleh Dinas Kependudukan dan Pencatatan Sipil Kabupaten Aceh Utara dan telah dilegalisir;
+   c. Fotokopi 1 (satu) lembar Akta Kelahiran Nomor 1108-LT-05082026-0036 atas nama AYRA NAKHLA yang dikeluarkan oleh Dinas Kependudukan dan Pencatatan Sipil Kabupaten Aceh Utara dan telah dilegalisir;
+   d. 1 (satu) unit handphone merek VIVO Y19S warna biru tua.
 
-a. Pukul 19.00 s.d. 20.00 WIB – Pembacaan Surah Yasin Bersama.
+5. Bahwa Jaksa Penuntut Umum yang menangani perkara tersebut yaitu:
+- TIRTA RIZKY RAMADHAN, S.H.;
+- RISTA ZULLIBAR PA, S.H., M.H.
 
-Kegiatan diawali dengan pembacaan Surah Yasin secara bersama-sama oleh masyarakat Kabupaten Aceh Utara yang hadir.
-
-b. Pukul 21.05 s.d. 21.15 WIB – Sambutan Wakil Bupati Aceh Utara.
-
-Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utara, yang pada pokoknya menyampaikan:
-
-1. Ucapan terima kasih dan apresiasi kepada seluruh tamu undangan dan masyarakat yang hadir.
-
-2. Momentum mempererat tali silaturahmi serta memperkuat ukhuwah Islamiyah.
+6. Bahwa seluruh rangkaian kegiatan penyerahan tersangka dan barang bukti (Tahap II) tersebut selesai sekitar pukul 11.30 WIB dan berjalan dengan aman, tertib, serta lancar.
 
 *II. SUMBER INFORMASI*
+1. Kepala Seksi Intelijen Kejaksaan Negeri Aceh Utara;
+2. Jaksa Fungsional Kejaksaan Negeri Aceh Utara;
+3. Staf Intelijen Kejaksaan Negeri Aceh Utara;
+4. Staf Tindak Pidana Umum Kejaksaan Negeri Aceh Utara.
 
-1). Kepala Seksi Intelijen Kejaksaan Negeri Aceh Utara.
-2). Kasubsi 1 dan 2 Kejaksaan Negeri Aceh Utara.
-3). Staf Intelijen Kejaksaan Negeri Aceh Utara.
+*III. TREND PERKEMBANGAN*
+1. Bahwa dengan telah dilaksanakannya penyerahan tersangka dan barang bukti (Tahap II), penanganan perkara dugaan tindak pidana penelantaran anak tersebut selanjutnya memasuki tahap penuntutan oleh Jaksa Penuntut Umum Kejaksaan Negeri Aceh Utara.
+2. Bahwa perkara dugaan penelantaran anak tersebut menjadi perhatian karena berkaitan dengan perlindungan hak dan kepentingan anak. Oleh karena itu, diperlukan penanganan perkara secara profesional dan sesuai ketentuan peraturan perundang-undangan guna memberikan perlindungan hukum serta menjamin terpenuhinya hak-hak anak.
 
-*III. TREND PERKEMBANGAN/PERKIRAAN*
-
-1). Bahwa pelaksanaan kegiatan menunjukkan adanya sinergi dalam memperkuat persatuan serta mendukung pembangunan daerah.
-
-*IV. PENDAPAT/SARAN*
-
-1). Agar Seksi Intelijen Kejaksaan Negeri Aceh Utara melakukan pemantauan terhadap perkembangan situasi sosial dan potensi kerawanan di tengah masyarakat.
+*IV. SARAN TINDAK*
+1. Agar Jaksa Penuntut Umum yang menangani perkara tersebut segera mempersiapkan kelengkapan administrasi penuntutan dan melimpahkan perkara ke Pengadilan Negeri Lhoksukon untuk dilakukan proses persidangan sesuai ketentuan peraturan perundang-undangan.
+2. Agar Seksi Intelijen Kejaksaan Negeri Aceh Utara melakukan pemantauan terhadap perkembangan penanganan perkara hingga proses persidangan guna mengantisipasi potensi gangguan keamanan dan ketertiban serta memastikan situasi tetap kondusif.
+3. Melaporkan hasil kegiatan kepada Pimpinan secara berjenjang pada kesempatan pertama.
 
 *DUM*`;
 
@@ -387,21 +400,12 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
         .replace(/'/g, "&#039;");
     }
 
-    function normalizePunctuationSpacing(text) {
-      // Rapikan spasi setelah tanda baca umum tanpa merusak singkatan/URL/desimal
-      return text
-        .replace(/,\s*(?=[A-Za-z])/g, ', ')
-        .replace(/;\s*(?=[A-Za-z])/g, '; ')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-    }
-
     function getMeta() {
       return {
         instansi: document.getElementById('metaInstansi').value.trim() || 'KEJAKSAAN NEGERI ACEH UTARA',
         kode: document.getElementById('metaKode').value.trim() || 'L.IN.1',
         nomor: document.getElementById('metaNomor').value.trim() || 'R-LIH/___/L.1.14/Dsb.4/12/2026',
-        tanggal: document.getElementById('metaTanggal').value.trim() || 'Lhoksukon, 27 Desember 2026',
+        tanggal: document.getElementById('metaTanggal').value.trim() || 'Lhoksukon, 30 Desember 2026',
         jabatan: document.getElementById('metaJabatan').value.trim() || 'KEPALA SEKSI INTELIJEN,',
         nama: document.getElementById('metaNama').value.trim() || 'FAHMI JALIL, S.H., M.H.',
         nip: document.getElementById('metaNip').value.trim() || 'JAKSA MADYA NIP. 19820520 200703 1 001'
@@ -411,15 +415,8 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
     // =========================================================================
     // PARSER CERDAS CHAT WA -> STRUKTUR DOKUMEN L.IN.1
     // =========================================================================
-    function cleanWaStars(line) {
-      let s = line.trim();
-      // Jika diawali "* " (bullet WA), ubah menjadi "• " agar tidak hilang
-      s = s.replace(/^\*\s+/, '• ');
-      // Hapus tanda bintang pembungkus bold (*teks* -> teks)
-      s = s.replace(/\*([^*\n]+)\*/g, '$1');
-      // Bersihkan sisa bintang yatim di luar bullet awal
-      s = s.replace(/\*+/g, '');
-      return s.trim();
+    function cleanWaFormatting(line) {
+      return line.replace(/[*_]/g, '').trim();
     }
 
     function parseWhatsAppText(rawText) {
@@ -433,7 +430,7 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
       let currentContextLevel = 0;
 
       for (let i = 0; i < lines.length; i++) {
-        const line = cleanWaStars(lines[i]);
+        let line = cleanWaFormatting(lines[i]);
         if (!line) continue;
 
         const upper = line.toUpperCase();
@@ -441,7 +438,7 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
         // Abaikan penutup *DUM*
         if (upper === 'DUM' || upper === 'DUM.' || upper === 'WASSALAM') continue;
 
-        // Deteksi Heading Utama Bagian (I., II., III., IV., V.)
+        // Deteksi Heading Utama Bagian (I., II., III., IV.)
         const sectionMatch = line.match(/^(I{1,3}|IV|V)\.\s*(.+)$/i);
         if (sectionMatch) {
           skipHeaderMode = false;
@@ -456,7 +453,7 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
 
           items.push({
             type: 'section',
-            marker: `${roman}.`,
+            marker: roman + '.',
             text: title
           });
 
@@ -467,9 +464,12 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           continue;
         }
 
-        // Abaikan blok pembuka WA sebelum Bagian I
+        // Abaikan blok pembuka WA sebelum "I. INFORMASI DIPEROLEH"
         if (skipHeaderMode) {
           if (
+            upper === 'R A H A S I A' ||
+            upper === 'RAHASIA' ||
+            upper === 'LAPINHAR' ||
             upper.startsWith('KEPADA YTH') ||
             upper.startsWith('DARI:') ||
             upper.startsWith('IZIN MELAPORKAN') ||
@@ -484,37 +484,22 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           }
         }
 
-        // Bullet list (•, ·, ●, ▪, ▸, -, –, —)
-        const bulletMatch = line.match(/^[•·●▪▸\-–—]\s*(.+)$/);
-        if (bulletMatch) {
-          const bulletText = normalizePunctuationSpacing(bulletMatch[1]);
-          if (bulletText) {
-            items.push({
-              type: 'bullet',
-              marker: '•',
-              text: bulletText,
-              depth: currentContextLevel >= 1 ? 2 : 1
-            });
-          }
-          continue;
-        }
-
-        // Level 0: Pola "1)." atau "1)"
-        const lvl0Match = line.match(/^\d+\)\s*\.?\s*(.+)$/);
+        // Level 0: Pola "1). teks" atau "1) teks"
+        const lvl0Match = line.match(/^(\d+)\)\s*\.?\s*(.+)$/);
         if (lvl0Match) {
-          lvl0Counter++;
+          lvl0Counter = parseInt(lvl0Match[1], 10);
           lvl1Counter = 0;
           lvl2Counter = 0;
           currentContextLevel = 0;
           items.push({
             type: 'lvl0',
             marker: `${lvl0Counter}).`,
-            text: normalizePunctuationSpacing(lvl0Match[1])
+            text: lvl0Match[2].trim()
           });
           continue;
         }
 
-        // Level 1: Pola "a. teks" (perbaikan urutan huruf otomatis)
+        // Level 1: Pola "a. teks" (memperbaiki urutan huruf otomatis jika ada yang terlewat)
         const lvl1Match = line.match(/^[a-zA-Z]\.\s+(.+)$/);
         if (lvl1Match && lvl0Counter > 0) {
           const letter = String.fromCharCode(97 + lvl1Counter);
@@ -524,31 +509,49 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           items.push({
             type: 'lvl1',
             marker: `${letter}.`,
-            text: normalizePunctuationSpacing(lvl1Match[1])
+            text: lvl1Match[1].trim()
           });
           continue;
         }
 
-        // Level 2: Pola "1. teks"
-        const lvl2Match = line.match(/^\d+\.\s+(.+)$/);
+        // Bullet / dash list di bawah poin (misalnya "- NAMA : ..." atau "- TIRTA RIZKY...")
+        const bulletMatch = line.match(/^[-•]\s+(.+)$/);
+        if (bulletMatch) {
+          items.push({
+            type: 'bullet',
+            marker: '•',
+            text: bulletMatch[1].trim()
+          });
+          continue;
+        }
+
+        // Level 2 / Level 0 numerik ber-titik: cegah "5. Bahwa..." / "6. Bahwa..." masuk ke sub-poin huruf
+        const lvl2Match = line.match(/^(\d+)\.\s+(.+)$/);
         if (lvl2Match) {
-          if (lvl1Counter > 0) {
+          const num = parseInt(lvl2Match[1], 10);
+          const content = lvl2Match[2].trim();
+          const expectedNextLvl0 = lvl0Counter + 1;
+          const looksLikeTopLevel =
+            /^(bahwa|bahwasanya|selanjutnya|kemudian|demikian)\b/i.test(content) ||
+            (lvl1Counter > 0 && num === expectedNextLvl0);
+
+          if (lvl1Counter > 0 && !looksLikeTopLevel) {
             lvl2Counter++;
             currentContextLevel = 2;
             items.push({
               type: 'lvl2',
               marker: `${lvl2Counter}.`,
-              text: normalizePunctuationSpacing(lvl2Match[1])
+              text: content
             });
           } else {
-            lvl0Counter++;
+            lvl0Counter = expectedNextLvl0;
             lvl1Counter = 0;
             lvl2Counter = 0;
             currentContextLevel = 0;
             items.push({
               type: 'lvl0',
               marker: `${lvl0Counter}).`,
-              text: normalizePunctuationSpacing(lvl2Match[1])
+              text: content
             });
           }
           continue;
@@ -558,7 +561,7 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
         items.push({
           type: currentContextLevel >= 1 ? 'lvl1-cont' : 'body',
           marker: '',
-          text: normalizePunctuationSpacing(line)
+          text: line
         });
       }
 
@@ -609,9 +612,8 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
                 <div class="lvl-2-text">${escapeHtml(item.text)}</div>
               </div>`;
           } else if (item.type === 'bullet') {
-            const padLeft = item.depth === 2 ? '72px' : '50px';
             bodyHtml += `
-              <div class="doc-bullet" style="padding-left:${padLeft};">
+              <div class="doc-bullet">
                 <div class="doc-bullet-marker">${escapeHtml(item.marker)}</div>
                 <div class="doc-bullet-text">${escapeHtml(item.text)}</div>
               </div>`;
@@ -770,7 +772,6 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
 
         const children = [];
 
-        // 1. Kop Atas
         children.push(
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
@@ -818,7 +819,6 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           })
         );
 
-        // 2. COPY KE & DARI
         children.push(
           new Paragraph({
             spacing: { before: 120, after: 0, line: 276 },
@@ -836,7 +836,6 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           })
         );
 
-        // 3. Judul
         children.push(
           new Paragraph({
             alignment: AlignmentType.CENTER,
@@ -865,7 +864,6 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           })
         );
 
-        // 4. Isi Laporan
         for (const item of items) {
           if (item.type === 'section') {
             children.push(
@@ -947,16 +945,15 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
               })
             );
           } else if (item.type === 'bullet') {
-            const leftIndent = item.depth === 2 ? 1250 : 900;
             children.push(
               new Paragraph({
                 alignment: AlignmentType.JUSTIFIED,
-                spacing: { after: 60, line: 276 },
-                indent: { left: leftIndent, hanging: 300 },
-                tabStops: [{ type: TabStopType.LEFT, position: leftIndent }],
+                spacing: { after: 40, line: 276 },
+                indent: { left: 850, hanging: 250 },
+                tabStops: [{ type: TabStopType.LEFT, position: 850 }],
                 children: [
                   new TextRun({
-                    text: `•\t${item.text}`,
+                    text: `${item.marker}\t${item.text}`,
                     font: "Times New Roman",
                     size: 24
                   })
@@ -980,7 +977,6 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           }
         }
 
-        // 5. Blok Tanda Tangan
         const leftSignCellChildren = [];
         if (logoData) {
           const dim = fitDimensions(logoData.width, logoData.height, 145, 115);
@@ -1051,10 +1047,11 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           })
         );
 
-        // 6. Halaman Dokumentasi
         if (photosData.length > 0) {
           children.push(
-            new Paragraph({ children: [new PageBreak()] }),
+            new Paragraph({
+              children: [new PageBreak()]
+            }),
             new Paragraph({
               alignment: AlignmentType.CENTER,
               spacing: { after: 200, line: 276 },
@@ -1117,8 +1114,16 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
             {
               properties: {
                 page: {
-                  size: { width: 11906, height: 16838 },
-                  margin: { top: 1134, right: 1134, bottom: 1134, left: 1417 }
+                  size: {
+                    width: 11906,
+                    height: 16838
+                  },
+                  margin: {
+                    top: 1134,
+                    right: 1134,
+                    bottom: 1134,
+                    left: 1417
+                  }
                 }
               },
               children
@@ -1185,7 +1190,7 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
           document.getElementById('logoPreviewBox').classList.add('flex');
           renderPreview();
           showToast('Logo instansi berhasil ditambahkan.');
-        } catch {
+        } catch (err) {
           showToast('Gagal membaca file logo.', true);
         }
       });
@@ -1202,12 +1207,13 @@ Sambutan Pemerintah Kabupaten Aceh Utara disampaikan oleh Wakil Bupati Aceh Utar
         const files = Array.from(e.target.files);
         if (files.length === 0) return;
         try {
-          photosData = await Promise.all(files.map(readImageFile));
+          const loaded = await Promise.all(files.map(readImageFile));
+          photosData = loaded;
           document.getElementById('photoCountLabel').textContent = `${photosData.length} foto dipilih`;
           document.getElementById('btnClearPhotos').classList.remove('hidden');
           renderPreview();
           showToast(`${photosData.length} foto dokumentasi siap dimasukkan ke DOCX.`);
-        } catch {
+        } catch (err) {
           showToast('Gagal membaca sebagian foto dokumentasi.', true);
         }
       });
